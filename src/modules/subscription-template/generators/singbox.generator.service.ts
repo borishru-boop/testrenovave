@@ -49,9 +49,9 @@ interface TransportConfig {
     type: string;
 }
 
-const UNSUPPORTED_TRANSPORTS = new Set(['hysteria', 'kcp', 'xhttp']);
-const PROXY_PROTOCOL_TYPES = new Set(['hysteria', 'shadowsocks', 'trojan', 'vless']);
-const SELECTOR_TYPES = new Set(['shadowsocks', 'trojan', 'urltest', 'vless']);
+const UNSUPPORTED_TRANSPORTS = new Set(['kcp', 'xhttp']);
+const PROXY_PROTOCOL_TYPES = new Set(['hysteria2', 'shadowsocks', 'trojan', 'vless']);
+const SELECTOR_TYPES = new Set(['hysteria2', 'shadowsocks', 'trojan', 'urltest', 'vless']);
 
 @Injectable()
 export class SingBoxGeneratorService {
@@ -128,6 +128,13 @@ export class SingBoxGeneratorService {
                     version: host.protocolOptions.uotVersion,
                 };
                 return true;
+            case 'hysteria':
+                if (host.transport !== 'hysteria') {
+                    return false;
+                }
+                config.type = 'hysteria2';
+                config.password = host.transportOptions.auth;
+                return true;
 
             default:
                 return false;
@@ -135,6 +142,10 @@ export class SingBoxGeneratorService {
     }
 
     private applyTransport(config: OutboundConfig, host: ResolvedProxyConfig): void {
+        if (host.protocol === 'hysteria') {
+            return;
+        }
+
         switch (host.transport) {
             case 'ws':
                 config.transport = this.buildWsTransport(
